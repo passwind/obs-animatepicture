@@ -1,59 +1,225 @@
-# OBS Plugin Template
+# OBS Image Display Plugin
 
-## Introduction
+A powerful OBS Studio plugin that supports displaying images from multiple sources with rich animation effects.
 
-The plugin template is meant to be used as a starting point for OBS Studio plugin development. It includes:
+## Features
 
-* Boilerplate plugin source code
-* A CMake project file
-* GitHub Actions workflows and repository actions
+### Image Source Support
+- **URL Images**: Load images from network URLs
+- **API Integration**: Retrieve image URLs through REST APIs
+- **Local Files**: Load local image files
 
-## Supported Build Environments
+### Animation Effects
+- Fade in/out effects
+- Slide in/out animations
+- Scale animations
+- Rotation animations
+- Custom animations based on JSON scripts
 
-| Platform  | Tool   |
-|-----------|--------|
-| Windows   | Visal Studio 17 2022 |
-| macOS     | XCode 16.0 |
-| Windows, macOS  | CMake 3.30.5 |
-| Ubuntu 24.04 | CMake 3.28.3 |
-| Ubuntu 24.04 | `ninja-build` |
-| Ubuntu 24.04 | `pkg-config`
-| Ubuntu 24.04 | `build-essential` |
+### Hotkey Support
+- Show/hide images
+- Toggle image display state
+- Play animations
+- Switch to next image
 
-## Quick Start
+### Configuration Options
+- Image position, scale, and rotation
+- Opacity control
+- Auto-refresh intervals
+- Animation duration and easing effects
 
-An absolute bare-bones [Quick Start Guide](https://github.com/obsproject/obs-plugintemplate/wiki/Quick-Start-Guide) is available in the wiki.
+## Technical Architecture
 
-## Documentation
+### Core Modules
 
-All documentation can be found in the [Plugin Template Wiki](https://github.com/obsproject/obs-plugintemplate/wiki).
+1. **Image Loader (image-loader)**
+   - HTTP/HTTPS URL download support
+   - REST API integration
+   - Local file reading
+   - Asynchronous loading mechanism
 
-Suggested reading to get up and running:
+2. **Animation Script System (animation-script)**
+   - JSON format animation scripts
+   - Keyframe animations
+   - Multiple easing functions
+   - Loop and conditional control
 
-* [Getting started](https://github.com/obsproject/obs-plugintemplate/wiki/Getting-Started)
-* [Build system requirements](https://github.com/obsproject/obs-plugintemplate/wiki/Build-System-Requirements)
-* [Build system options](https://github.com/obsproject/obs-plugintemplate/wiki/CMake-Build-System-Options)
+3. **Image Source (image-source)**
+   - OBS source interface implementation
+   - Render pipeline integration
+   - Property configuration interface
+   - Hotkey handling
 
-## GitHub Actions & CI
+### Dependencies
+- **CURL**: HTTP request handling (from OBS deps)
+- **nlohmann json**: JSON parsing (from OBS deps)
+- **pthread**: Multi-threading support
+- **OBS Studio API**: Plugin interface
 
-Default GitHub Actions workflows are available for the following repository actions:
+## Installation
 
-* `push`: Run for commits or tags pushed to `master` or `main` branches.
-* `pr-pull`: Run when a Pull Request has been pushed or synchronized.
-* `dispatch`: Run when triggered by the workflow dispatch in GitHub's user interface.
-* `build-project`: Builds the actual project and is triggered by other workflows.
-* `check-format`: Checks CMake and plugin source code formatting and is triggered by other workflows.
+### System Requirements
+- macOS 10.15+
+- OBS Studio 28.0+
+- Xcode Command Line Tools
 
-The workflows make use of GitHub repository actions (contained in `.github/actions`) and build scripts (contained in `.github/scripts`) which are not needed for local development, but might need to be adjusted if additional/different steps are required to build the plugin.
+### Building the Plugin
+```bash
+# Clone the project
+git clone <repository-url>
+cd obs-plugintemplate
 
-### Retrieving build artifacts
+# Configure build
+cmake --preset macos
 
-Successful builds on GitHub Actions will produce build artifacts that can be downloaded for testing. These artifacts are commonly simple archives and will not contain package installers or installation programs.
+# Build
+cmake --build build
+```
 
-### Building a Release
+### Installing the Plugin
+```bash
+# Copy plugin to OBS plugins directory
+cp build/obs-plugintemplate.so ~/Library/Application\ Support/obs-studio/plugins/
+```
 
-To create a release, an appropriately named tag needs to be pushed to the `main`/`master` branch using semantic versioning (e.g., `12.3.4`, `23.4.5-beta2`). A draft release will be created on the associated repository with generated installer packages or installation programs attached as release artifacts.
+## Usage Guide
 
-## Signing and Notarizing on macOS
+### Adding Image Source
+1. Click "Add Source" in OBS
+2. Select "Image Display Source"
+3. Configure image source and display properties
 
-Basic concepts of codesigning and notarization on macOS are explained in the correspodning [Wiki article](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS) which has a specific section for the [GitHub Actions setup](https://github.com/obsproject/obs-plugintemplate/wiki/Codesigning-On-macOS#setting-up-code-signing-for-github-actions).
+### Configuration Options
+
+#### Image Source
+- **Source Type**: Choose URL, API, or Local File
+- **Image URL**: Direct image link
+- **API Endpoint**: REST API address
+- **JSON Path**: Path to image URL in API response
+- **Local File Path**: Local image file path
+
+#### Display Properties
+- **Visibility**: Control image show/hide
+- **Opacity**: 0.0-1.0 transparency
+- **Position**: X/Y coordinates
+- **Scale**: X/Y axis scaling ratio
+- **Rotation**: Rotation angle
+
+#### Animation Settings
+- **Enter Animation**: Animation effect when image appears
+- **Exit Animation**: Animation effect when image disappears
+- **Duration**: Animation playback duration
+- **Easing**: Animation speed curve
+
+### Hotkey Configuration
+In OBS Settings under "Hotkeys" tab, you can configure:
+- Show Image
+- Hide Image
+- Toggle Image
+- Next Image
+- Play Animation
+
+## Animation Script Format
+
+The plugin supports custom animation scripts in JSON format:
+
+```json
+{
+  "name": "Example Animation",
+  "duration": 5.0,
+  "loop": true,
+  "keyframes": [
+    {
+      "time": 0.0,
+      "position": {"x": 0, "y": 0},
+      "scale": {"x": 1.0, "y": 1.0},
+      "rotation": 0.0,
+      "opacity": 1.0
+    },
+    {
+      "time": 2.5,
+      "position": {"x": 100, "y": 50},
+      "scale": {"x": 1.5, "y": 1.5},
+      "rotation": 180.0,
+      "opacity": 0.5
+    }
+  ]
+}
+```
+
+## API Interface Examples
+
+### Simple Image URL Response
+```json
+{
+  "image_url": "https://example.com/image.jpg"
+}
+```
+
+### Complex Nested Structure
+```json
+{
+  "data": {
+    "images": {
+      "featured": {
+        "url": "https://example.com/featured.jpg"
+      }
+    }
+  }
+}
+```
+Corresponding JSON path: `data.images.featured.url`
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Plugin fails to load**
+   - Check OBS version compatibility
+   - Ensure dependencies are correctly installed
+   - Review OBS log files
+
+2. **Images not displaying**
+   - Verify image URL accessibility
+   - Check network connection
+   - Confirm supported image formats (PNG, JPG, GIF, etc.)
+
+3. **API requests failing**
+   - Check API endpoint correctness
+   - Verify JSON path configuration
+   - Review network request logs
+
+### Log Files
+OBS logs location: `~/Library/Application Support/obs-studio/logs/`
+
+## Development
+
+### Project Structure
+```
+obs-plugintemplate/
+├── src/
+│   ├── plugin-main.cpp      # Main plugin entry
+│   ├── image-source.cpp     # Image source implementation
+│   ├── image-loader.cpp     # Image loading module
+│   └── animation-script.cpp # Animation script system
+├── data/
+│   └── locale/             # Localization files
+├── cmake/                  # CMake configuration
+└── docs/                   # Documentation
+```
+
+### Contributing
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## License
+
+This project is licensed under the GPL v2 License - see the LICENSE file for details.
+
+## Acknowledgments
+
+- OBS Studio team for the excellent plugin framework
+- Contributors to the open-source libraries used in this project
